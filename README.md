@@ -34,7 +34,7 @@
 - 음성: Web Speech API(SpeechSynthesis, SpeechRecognition). 지원하지 않으면 텍스트 입력
 - 예고장: 배치(`layoutRansom`)는 순수 함수, 그리기(`drawRansom`)는 Canvas 2D ([src/lib/ransom.ts](src/lib/ransom.ts))
 - 글꼴: Fontsource 자체 호스팅. UI용 Black Han Sans·Anton만 첫 화면 CSS에 넣고, 예고장용 4종은 필요할 때 별도 CSS로 받음
-- 테스트: Vitest 41개 (답변 분석, 예고장 배치, 능력치 계산, 저장값·가져온 기록 파일 정리, 해시 라우팅, 스타일 검수 판정)
+- 테스트: Vitest 42개 (답변 분석, 예고장 배치, 능력치 계산, 저장값·가져온 기록 파일 정리, 해시 라우팅, 스타일 검수 판정)
 - 린트: ESLint 9(typescript-eslint·react-hooks·jsx-a11y recommended, [eslint.config.js](eslint.config.js))와 Stylelint(recommended, [stylelint.config.js](stylelint.config.js)). 경고 0이어야 통과
 
 ## 스타일 구조
@@ -56,11 +56,14 @@ $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:USERPROFILE 'AppData\Local\ms-pla
 npm run qa:styles -- baseline --dir .qa-results/작업명
 # CSS를 수정한 뒤 같은 기준으로 검사합니다.
 npm run qa:styles -- check --dir .qa-results/작업명
+# 로컬 정적 빌드 서버나 배포된 운영 URL을 같은 기준으로 검사합니다(--against는 reference-a 또는 candidate).
+npm run qa:styles -- check-url --dir .qa-results/작업명 --url https://lyh6763.github.io/take-the-offer --against reference-a --name live
 ```
 
-- 네 폭(1920·1440·768·375px)의 13개 화면·상태를 각각 수집합니다. 날짜·예시 데이터·무작위 배치·폰트를 고정하고 모션 줄이기 상태의 CSS 전환·유한 애니메이션을 끝 상태로 맞춥니다.
-- `baseline`은 원본을 두 번 수집해 재현성을 검사합니다. 통과한 첫 번째 수집을 이후 비교의 고정 기준으로 사용합니다. 기준 폴더·기존 수정본 기록은 덮어쓰지 않습니다.
-- 계산된 색·요소 위치와 크기·포커스 기록·접근성 결과는 일치를 요구합니다. 픽셀 편차는 150픽셀 이하이면서 전체의 0.02% 이하로 제한합니다. 엄격한 픽셀 일치 건수도 함께 기록하며, 허용 편차 통과를 픽셀 차이 0으로 표현하지 않습니다.
+- 네 폭(1920·1440·768·375px)의 13개 화면·상태를 각각 수집합니다. 날짜·예시 데이터·무작위 배치·폰트를 고정하고 `[data-motion='reduce']`에서 `animation: none !important; transition: none !important;`로 전환·애니메이션을 완전히 꺼(1ms 잔류 레이어 승격 방지) 모션 줄이기 상태의 유한 애니메이션도 `settleTransitions`로 끝 상태에 맞춘 뒤 `requestAnimationFrame` 2회(`waitForPaint`)로 페인트 완료를 기다립니다.
+- 브라우저 실행 시 `--disable-gpu`, `--disable-gpu-compositing`, `--disable-gpu-rasterization`, `--num-raster-threads=1`, `--force-color-profile=srgb`, `--disable-lcd-text`(`POLICY.launchArgs`)를 적용해 GPU 타일·서브픽셀 래스터화 편차를 막고, `baseline`은 독립된 두 브라우저 프로세스를 각각 띄워 재현성을 검사합니다. 통과한 첫 번째 수집을 이후 비교의 고정 기준으로 사용하며 기준 폴더·기존 수정본 기록은 덮어쓰지 않습니다.
+- `check-url`은 경로가 포함된 `http(s)://` 주소를 받아 대상 origin 외 요청을 차단한 채 52개 화면·상태를 수집하고, 지정한 기준(`--against`, 생략 시 `candidate` 우선·없으면 `reference-a`)과 비교한 뒤 모션을 켠 조작 검증까지 수행합니다(`--name` 기본값 `live`).
+- 계산된 색·요소 위치와 크기·포커스 기록·접근성 결과는 일치를 요구합니다. 픽셀 편차는 150픽셀 이하이면서 전체의 0.02% 이하로 제한합니다(정책 version 2). 엄격한 픽셀 일치 건수도 함께 기록하며, 허용 편차 통과를 픽셀 차이 0으로 표현하지 않습니다.
 - 정책·검수 코드·예시 데이터·Node·브라우저·잠금 파일의 버전과 해시를 기준에 남깁니다. 조건이 바뀌거나 원본 두 번의 재현성 검사가 실패하면 새 기준이 필요합니다. 추가 캡처를 골라 통과시키지 않습니다.
 - 모션을 켠 화면 이동·대화상자 Enter 열기·Escape 닫기·포커스 복귀를 별도 확인합니다. `.qa-results/`에는 원본 CSS·PNG·계산값·판정 결과가 남고 Git에는 포함되지 않습니다.
 
