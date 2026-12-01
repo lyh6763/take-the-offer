@@ -44,6 +44,7 @@
 - `src/styles/tokens.css`: 기존 팔레트·글꼴·여백과 용도별 색 토큰(`--token-*`)을 정의합니다. `base.css`는 기본 요소·배경, `components.css`는 공통 UI, `screens.css`는 화면별 스타일을 맡습니다.
 - 순백색 예고장 종이(`#fff`)와 기존 UI의 흰색(`--white: #fafafa`)처럼 값이 다른 색은 구분합니다. 현재 값이 같아도 비활성 버튼·D등급 배경·차트 선처럼 역할이 다르면 각각의 토큰으로 관리합니다.
 - 반투명 효과는 `rgb(var(--token-effect-red-rgb) / 0.22)`처럼 RGB 채널 토큰을 사용하고, 투명도는 사용처에 둡니다. 효과용 빨강(`229 25 28`)은 기존 강조색(`--red: #d7191c`)과 다릅니다.
+- 모션 줄이기(`[data-motion='reduce']`)는 `base.css`에서 모든 요소의 `animation`·`transition`을 `none`으로 끕니다. 그래서 이때는 애니메이션의 끝 상태가 아니라 기본 스타일이 그대로 보입니다. `both`로 끝 상태를 유지하는 애니메이션은 끝 키프레임과 기본 스타일을 같게 둡니다(예: 컷인 띠의 `translateX(2vw) rotate(-6deg)`).
 - 색 토큰만 정리할 때는 기존 색상값과 `rgb()` 표기 방식을 유지합니다. 수정 전 기준을 두 번 수집한 뒤 전후 캡처·요소와 가상 요소의 계산된 색·키보드 포커스를 비교합니다.
 
 ### 스타일 보존 검수
@@ -60,10 +61,11 @@ npm run qa:styles -- check --dir .qa-results/작업명
 npm run qa:styles -- check-url --dir .qa-results/작업명 --url https://lyh6763.github.io/take-the-offer --against reference-a --name live
 ```
 
-- 네 폭(1920·1440·768·375px)의 13개 화면·상태를 각각 수집합니다. 날짜·예시 데이터·무작위 배치·폰트를 고정하고 `[data-motion='reduce']`에서 `animation: none !important; transition: none !important;`로 전환·애니메이션을 완전히 꺼(1ms 잔류 레이어 승격 방지) 모션 줄이기 상태의 유한 애니메이션도 `settleTransitions`로 끝 상태에 맞춘 뒤 `requestAnimationFrame` 2회(`waitForPaint`)로 페인트 완료를 기다립니다.
+- 네 폭(1920·1440·768·375px)의 13개 화면·상태를 모션 줄이기 상태로 각각 수집합니다. 날짜·예시 데이터·무작위 배치·폰트를 고정합니다. 앱이 이 상태에서 전환·애니메이션을 모두 끄므로(예전 1ms 애니메이션은 끝난 뒤에도 단위 행렬 `transform`을 남겨 해당 요소를 별도 레이어로 그리게 했습니다), 혹시 남은 유한 전환만 `settleTransitions`로 끝낸 뒤 `requestAnimationFrame` 2회(`waitForPaint`)로 페인트 완료를 기다립니다.
 - 브라우저 실행 시 `--disable-gpu`, `--disable-gpu-compositing`, `--disable-gpu-rasterization`, `--disable-partial-raster`, `--num-raster-threads=1`, `--force-color-profile=srgb`, `--disable-lcd-text`(`POLICY.launchArgs`)를 적용해 GPU 타일·부분 래스터화·서브픽셀 안티앨리어싱 편차를 막고, `baseline`은 독립된 두 브라우저 프로세스를 각각 띄워 재현성을 검사합니다. 통과한 첫 번째 수집을 이후 비교의 고정 기준으로 사용하며 기준 폴더·기존 수정본 기록은 덮어쓰지 않습니다.
 - `check-url`은 경로가 포함된 `http(s)://` 주소를 받아 대상 origin 외 요청을 차단한 채 52개 화면·상태를 수집하고, 지정한 기준(`--against`, 생략 시 `candidate` 우선·없으면 `reference-a`)과 비교한 뒤 모션을 켠 조작 검증까지 수행합니다(`--name` 기본값 `live`).
 - 계산된 색·요소 위치와 크기·포커스 기록·접근성 결과는 일치를 요구합니다. 픽셀 편차는 150픽셀 이하이면서 전체의 0.02% 이하로 제한합니다(정책 version 2). 엄격한 픽셀 일치 건수도 함께 기록하며, 허용 편차 통과를 픽셀 차이 0으로 표현하지 않습니다.
+- 검수 범위: 픽셀 비교는 위 실행 옵션(GPU를 끈 소프트웨어 렌더링)과 모션 줄이기 상태에서의 결과입니다. 실제 사용자의 GPU 렌더링이나 모션을 켠 화면의 픽셀이 같다는 뜻은 아니며, 모션을 켠 상태는 아래 조작 검증만 합니다. 컷인처럼 잠깐 떴다 사라지는 화면은 13개 장면에 없으므로 바꿨을 때 브라우저에서 따로 확인합니다.
 - 정책·검수 코드·예시 데이터·Node·브라우저·잠금 파일의 버전과 해시를 기준에 남깁니다. 조건이 바뀌거나 원본 두 번의 재현성 검사가 실패하면 새 기준이 필요합니다. 추가 캡처를 골라 통과시키지 않습니다.
 - 모션을 켠 화면 이동·대화상자 Enter 열기·Escape 닫기·포커스 복귀를 별도 확인합니다. `.qa-results/`에는 원본 CSS·PNG·계산값·판정 결과가 남고 Git에는 포함되지 않습니다.
 
