@@ -677,7 +677,8 @@
   font-family: var(--font-display);
   font-size: clamp(3.4rem, 13vw, 9rem);
   line-height: 1;
-  transform: rotate(-6deg);
+  /* 기본값을 cutin-band 끝 위치와 맞춘다. 모션 줄이기는 애니메이션을 끄므로 이 값이 그대로 보인다 */
+  transform: translateX(2vw) rotate(-6deg);
   clip-path: polygon(0 12%, 100% 0, 98% 88%, 2% 100%);
   animation: cutin-band 1.9s var(--ease-snap) both;
 }
