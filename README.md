@@ -61,7 +61,7 @@ npm run qa:styles -- check-url --dir .qa-results/작업명 --url https://lyh6763
 ```
 
 - 네 폭(1920·1440·768·375px)의 13개 화면·상태를 각각 수집합니다. 날짜·예시 데이터·무작위 배치·폰트를 고정하고 `[data-motion='reduce']`에서 `animation: none !important; transition: none !important;`로 전환·애니메이션을 완전히 꺼(1ms 잔류 레이어 승격 방지) 모션 줄이기 상태의 유한 애니메이션도 `settleTransitions`로 끝 상태에 맞춘 뒤 `requestAnimationFrame` 2회(`waitForPaint`)로 페인트 완료를 기다립니다.
-- 브라우저 실행 시 `--disable-gpu`, `--disable-gpu-compositing`, `--disable-gpu-rasterization`, `--num-raster-threads=1`, `--force-color-profile=srgb`, `--disable-lcd-text`(`POLICY.launchArgs`)를 적용해 GPU 타일·서브픽셀 래스터화 편차를 막고, `baseline`은 독립된 두 브라우저 프로세스를 각각 띄워 재현성을 검사합니다. 통과한 첫 번째 수집을 이후 비교의 고정 기준으로 사용하며 기준 폴더·기존 수정본 기록은 덮어쓰지 않습니다.
+- 브라우저 실행 시 `--disable-gpu`, `--disable-gpu-compositing`, `--disable-gpu-rasterization`, `--disable-partial-raster`, `--num-raster-threads=1`, `--force-color-profile=srgb`, `--disable-lcd-text`(`POLICY.launchArgs`)를 적용해 GPU 타일·부분 래스터화·서브픽셀 안티앨리어싱 편차를 막고, `baseline`은 독립된 두 브라우저 프로세스를 각각 띄워 재현성을 검사합니다. 통과한 첫 번째 수집을 이후 비교의 고정 기준으로 사용하며 기준 폴더·기존 수정본 기록은 덮어쓰지 않습니다.
 - `check-url`은 경로가 포함된 `http(s)://` 주소를 받아 대상 origin 외 요청을 차단한 채 52개 화면·상태를 수집하고, 지정한 기준(`--against`, 생략 시 `candidate` 우선·없으면 `reference-a`)과 비교한 뒤 모션을 켠 조작 검증까지 수행합니다(`--name` 기본값 `live`).
 - 계산된 색·요소 위치와 크기·포커스 기록·접근성 결과는 일치를 요구합니다. 픽셀 편차는 150픽셀 이하이면서 전체의 0.02% 이하로 제한합니다(정책 version 2). 엄격한 픽셀 일치 건수도 함께 기록하며, 허용 편차 통과를 픽셀 차이 0으로 표현하지 않습니다.
 - 정책·검수 코드·예시 데이터·Node·브라우저·잠금 파일의 버전과 해시를 기준에 남깁니다. 조건이 바뀌거나 원본 두 번의 재현성 검사가 실패하면 새 기준이 필요합니다. 추가 캡처를 골라 통과시키지 않습니다.
