@@ -12,6 +12,7 @@ export const POLICY = Object.freeze({
     '--disable-gpu',
     '--disable-gpu-compositing',
     '--disable-gpu-rasterization',
+    '--disable-partial-raster',
     '--num-raster-threads=1',
     '--force-color-profile=srgb',
     '--disable-lcd-text',
