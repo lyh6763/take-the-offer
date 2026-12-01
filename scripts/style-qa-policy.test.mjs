@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { judgeComparison } from './style-qa-policy.mjs';
+import { judgeComparison, POLICY } from './style-qa-policy.mjs';
 
 const identical = {
   sameDimensions: true, differentPixels: 0, totalPixels: 2_000_000,
@@ -36,5 +36,17 @@ describe('스타일 검수 판정', () => {
   it('누락되거나 잘못된 픽셀 집계는 통과시키지 않는다', () => {
     expect(judgeComparison({ ...identical, differentPixels: Number.NaN }).passed).toBe(false);
     expect(judgeComparison({ ...identical, totalPixels: 0 }).passed).toBe(false);
+  });
+  it('고정 픽셀 한도와 결정론적 브라우저 실행 옵션을 유지한다', () => {
+    expect(POLICY.maxDiffPixels).toBe(150);
+    expect(POLICY.maxDiffRatio).toBe(0.0002);
+    expect(POLICY.launchArgs).toEqual(expect.arrayContaining([
+      '--disable-gpu',
+      '--disable-gpu-compositing',
+      '--disable-gpu-rasterization',
+      '--num-raster-threads=1',
+      '--force-color-profile=srgb',
+      '--disable-lcd-text',
+    ]));
   });
 });

@@ -30,8 +30,12 @@ export async function colors(page) {
   });
 }
 
-export async function focusState(page) {
+export async function waitForPaint(page) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+export async function focusState(page) {
+  await waitForPaint(page);
   await settleTransitions(page);
   return page.evaluate(() => {
     const el = document.activeElement;

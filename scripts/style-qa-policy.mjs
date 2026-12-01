@@ -1,5 +1,5 @@
 export const POLICY = Object.freeze({
-  version: 1,
+  version: 2,
   maxDiffPixels: 150,
   maxDiffRatio: 0.0002,
   geometryPrecision: 4,
@@ -8,6 +8,14 @@ export const POLICY = Object.freeze({
   port: 5183,
   tabSteps: 16,
   reverseTabSteps: 4,
+  launchArgs: Object.freeze([
+    '--disable-gpu',
+    '--disable-gpu-compositing',
+    '--disable-gpu-rasterization',
+    '--num-raster-threads=1',
+    '--force-color-profile=srgb',
+    '--disable-lcd-text',
+  ]),
 });
 
 export function judgeComparison(row, policy = POLICY) {
