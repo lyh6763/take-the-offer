@@ -14,7 +14,7 @@ type CutInProps = {
 
 /**
  * 풀스크린 컷인. 아무 키나 누르거나 클릭하면 건너뛴다.
- * 모션을 줄이면 CSS가 슬래시 애니메이션 대신 짧은 페이드만 보여 준다.
+ * 모션을 줄이면 CSS가 애니메이션을 모두 끄고 빗금을 숨겨, 띠·자막을 끝 위치에 멈춘 채 보여 준다.
  */
 export function CutIn({ title, subtitle, tone, onDone, duration = 1900 }: CutInProps) {
   const ref = useRef<HTMLDivElement>(null);
