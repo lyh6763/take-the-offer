@@ -1,4 +1,6 @@
-import { getState } from '../store/store';
+import { useSyncExternalStore } from 'react';
+
+import { getState, useStore } from '../store/store';
 
 const systemQuery = typeof window === 'undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -13,6 +15,22 @@ export function shouldReduceMotion() {
 /** CSS가 읽을 수 있게 <html data-motion>에 반영한다. */
 export function syncMotionAttribute() {
   document.documentElement.dataset.motion = shouldReduceMotion() ? 'reduce' : 'full';
+}
+
+function subscribeSystemMotion(listener: () => void) {
+  systemQuery?.addEventListener('change', listener);
+  return () => systemQuery?.removeEventListener('change', listener);
+}
+
+function systemMotionSnapshot() {
+  return systemQuery?.matches ?? false;
+}
+
+/** 기기 설정이 실행 중 바뀌어도 화면의 모션 조작에 반영한다. */
+export function useReducedMotion() {
+  const preference = useStore((state) => state.settings.motion);
+  const systemReduced = useSyncExternalStore(subscribeSystemMotion, systemMotionSnapshot, () => false);
+  return preference === 'system' ? systemReduced : preference === 'reduce';
 }
 
 systemQuery?.addEventListener('change', syncMotionAttribute);

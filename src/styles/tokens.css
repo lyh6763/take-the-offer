@@ -52,6 +52,9 @@
 
   --gutter: clamp(16px, 4vw, 48px);
   --hud-h: 64px;
+  --token-title-motion-padding: 8px 14px;
+  --token-title-motion-target: 44px;
+  --token-title-note-clearance: 72px;
 
   color-scheme: dark;
 }
