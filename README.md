@@ -35,7 +35,7 @@
 - 음성: Web Speech API(SpeechSynthesis, SpeechRecognition). 지원하지 않으면 텍스트 입력
 - 예고장: 배치(`layoutRansom`)는 순수 함수, 그리기(`drawRansom`)는 Canvas 2D ([src/lib/ransom.ts](src/lib/ransom.ts))
 - 글꼴: Fontsource 자체 호스팅. UI용 Black Han Sans·Anton만 첫 화면 CSS에 넣고, 예고장용 4종은 필요할 때 별도 CSS로 받음
-- 테스트: Vitest 42개 (답변 분석, 예고장 배치, 능력치 계산, 저장값·가져온 기록 파일 정리, 해시 라우팅, 스타일 검수 판정)
+- 테스트: Vitest 48개 (답변 분석, 예고장 배치, 능력치 계산, 저장값·가져온 기록 파일 정리, 해시 라우팅, 문서 제목, 답변 시간 읽기, 스타일 검수 판정)
 - 린트: ESLint 9(typescript-eslint·react-hooks·jsx-a11y recommended, [eslint.config.js](eslint.config.js))와 Stylelint(recommended, [stylelint.config.js](stylelint.config.js)). 경고 0이어야 통과
 
 ## 스타일 구조
@@ -75,6 +75,7 @@ npm run qa:styles -- check-url --dir .qa-results/작업명 --url https://lyh6763
 - 모든 기능을 키보드로 사용. 화면이 바뀌면 새 화면 제목으로 포커스 이동, 본문 바로가기
 - 시작 화면의 '모션 끄기'로 회전·컷인 애니메이션을 끔. 기존 앱 모션 설정과 함께 저장하며, 체크를 해제하면 '줄이지 않기'로 바뀜. '기기 설정 따르기'는 설정 화면에서 선택할 수 있고, 이 상태에서는 기기 설정 변경이 시작 화면의 체크 상태에도 반영됨(2026-12-02)
 - 면접관의 질문 낭독은 '낭독 멈추기' 버튼이나 Esc로 멈춤
+- 말로 답하기를 마치면 상태 알림이 답변 시간("답변 시간 1분 12초")을 함께 알림. 설정의 '목소리 들어 보기'가 읽는 문장은 버튼 아래에 글로도 보여 줌. 팰리스 상세의 탭 제목에는 회사 이름이 들어감(2026-12-03)
 - 빨강 바탕 흰 글씨 대비 5.0:1, 어두운 바탕 위 작은 빨간 글씨는 밝은 빨강(6.4:1)
 - 예고장 캔버스와 레이더 차트에 대체 텍스트, 오려 붙인 글자는 원문으로 읽힘
 - 한국형 웹 콘텐츠 접근성 지침 2.2(KWCAG 2.2) 33개 검사항목 점검 결과와 고친 내용: [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) (2026-10-20 기준 미흡 0, axe-core 17개 화면 위반 0건, 320px 가로 넘침 없음)
