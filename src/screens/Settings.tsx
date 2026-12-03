@@ -12,6 +12,9 @@ const MOTION_LABEL: Record<MotionPref, string> = {
   full: '줄이지 않기',
 };
 
+/** '목소리 들어 보기'가 읽는 문장. 화면에도 같은 문장을 보여 준다. */
+const VOICE_SAMPLE = '지원 동기를 1분 안에 말씀해 주세요.';
+
 export function SettingsScreen() {
   const settings = useStore((state) => state.settings);
   const [notice, setNotice] = useState('');
@@ -75,9 +78,21 @@ export function SettingsScreen() {
             <span className="field__label">읽는 속도 ({settings.voiceRate.toFixed(1)}배)</span>
             <input type="range" min={0.7} max={1.5} step={0.1} value={settings.voiceRate} onChange={(event) => updateSettings({ voiceRate: Number(event.target.value) })} />
           </label>
-          <button type="button" className="p-btn p-btn--small p-btn--ghost" disabled={!speechSupport.synthesis} onClick={() => speak('지원 동기를 1분 안에 말씀해 주세요.', settings.voiceRate)}>
+          <button
+            type="button"
+            className="p-btn p-btn--small p-btn--ghost"
+            disabled={!speechSupport.synthesis}
+            aria-describedby={speechSupport.synthesis ? 'voice-sample' : undefined}
+            onClick={() => speak(VOICE_SAMPLE, settings.voiceRate)}
+          >
             목소리 들어 보기
           </button>
+          {/* 들려주는 문장을 글로도 둔다(KWCAG 5.2.1). 소리를 듣지 못해도 무엇을 읽는지 알 수 있다. */}
+          {speechSupport.synthesis && (
+            <p id="voice-sample" className="field__hint">
+              읽어 주는 문장: "{VOICE_SAMPLE}"
+            </p>
+          )}
           <label className="choice choice--check">
             <input type="checkbox" checked={settings.microphone} disabled={!speechSupport.recognition} onChange={(event) => updateSettings({ microphone: event.target.checked })} />
             <span>말로 답하기(마이크) 사용</span>
