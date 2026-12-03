@@ -5,6 +5,7 @@ import { Interviewer } from '../components/Interviewer';
 import { SlashTitle } from '../components/SlashTitle';
 import { drawQuestions, type Question } from '../data/questions';
 import { ALL_OUT_THRESHOLD, analyzeAnswer } from '../lib/analysis';
+import { formatSpokenDuration } from '../lib/duration';
 import { gradeOf } from '../lib/palace';
 import { listen, RECOGNITION_NOTICE, speak, speechSupport, stopSpeaking, type Listener } from '../lib/speech';
 import { navigate } from '../router';
@@ -199,11 +200,13 @@ export function InfiltrateScreen({ companyId }: { companyId: string | null }) {
         ended = true;
         listener.current = null;
         setAnswer(transcript);
-        setDuration(Math.max(0, ((stoppedAt.current || Date.now()) - startedAt.current) / 1000));
+        const seconds = Math.max(0, ((stoppedAt.current || Date.now()) - startedAt.current) / 1000);
+        setDuration(seconds);
         setRecording(false);
         setStopping(false);
         setInterim('');
-        setStatus('녹음이 끝났습니다. 보존된 문장을 확인하고 고친 뒤 판정을 받으세요.');
+        // 녹음 시계는 aria-hidden이라, 화면을 보지 못해도 얼마나 말했는지 알 수 있게 끝날 때 한 번만 알린다.
+        setStatus(`녹음이 끝났습니다. 답변 시간 ${formatSpokenDuration(seconds)}. 보존된 문장을 확인하고 고친 뒤 판정을 받으세요.`);
       },
     });
     if (!handle) {
